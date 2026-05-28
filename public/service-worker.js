@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'ledgermod-pwa-v1';
+const CACHE_VERSION = 'ledgermod-pwa-v2';
 const APP_SHELL = [
   '/',
   '/index.html',
@@ -35,7 +35,7 @@ self.addEventListener('fetch', (event) => {
 
   if (request.mode === 'navigate') {
     event.respondWith(
-      fetch(request)
+      fetch(request, { cache: 'no-store' })
         .then((response) => {
           const responseCopy = response.clone();
           caches.open(CACHE_VERSION).then((cache) => cache.put('/index.html', responseCopy));
