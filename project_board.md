@@ -97,10 +97,9 @@ This project board tracks the development lifecycle of LedgerMod. Refer to the G
 
 ---
 
-### [/] Phase 10: Safe GitHub Publish & Vercel Prep
+### [x] Phase 10: Safe GitHub Publish & Vercel Prep
 * [x] Remove local hardcoded documentation paths
 * [x] Harden ignored files before app branch commit
 * [x] Replace template README with LedgerMod architecture/run/deploy guide
-* [ ] Push README-only `main` branch
-* [ ] Push full app on `ledger-app` branch after secret checks
-* [/] Remote push currently blocked by GitHub credential permissions
+* [x] Push README-only `main` branch
+* [x] Push full app on `ledger-app` branch after secret checks
