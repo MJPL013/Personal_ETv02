@@ -7,13 +7,13 @@ import {
   X, 
   Calendar, 
   CreditCard, 
-  CheckCircle2, 
-  AlertCircle,
+  Plus,
   TrendingUp
 } from 'lucide-react';
 import type { TransactionMaster, TransactionSplit } from '../utils/transactionStore';
 import { 
   getFriends, 
+  saveFriends,
   getTransactionsMaster, 
   getTransactionSplits, 
   saveTransaction
@@ -23,11 +23,15 @@ import {
   getFriendBalances, 
   getFriendTransactions
 } from '../utils/ledgerEngine';
+import { ToastMessage } from './ToastMessage';
 
 export const FriendLedgersView: React.FC = () => {
   // Config state
   const [transactionsMaster, setTransactionsMaster] = useState<TransactionMaster[]>([]);
   const [transactionSplits, setTransactionSplits] = useState<TransactionSplit[]>([]);
+  const [friends, setFriends] = useState<string[]>([]);
+  const [newFriendName, setNewFriendName] = useState('');
+  const [showFriendManager, setShowFriendManager] = useState(false);
 
   // Computed state
   const [friendBalances, setFriendBalances] = useState<FriendBalance[]>([]);
@@ -55,11 +59,13 @@ export const FriendLedgersView: React.FC = () => {
   const refreshData = () => {
     const masters = getTransactionsMaster();
     const splits = getTransactionSplits();
+    const configuredFriends = getFriends();
 
     setTransactionsMaster(masters);
     setTransactionSplits(splits);
+    setFriends(configuredFriends);
 
-    const computedBalances = getFriendBalances(splits, masters, getFriends());
+    const computedBalances = getFriendBalances(splits, masters, configuredFriends);
     setFriendBalances(computedBalances);
 
     // Compute totals
@@ -75,6 +81,36 @@ export const FriendLedgersView: React.FC = () => {
 
     setTotalOwedToMe(parseFloat(owedToMe.toFixed(2)));
     setTotalOwedByMe(parseFloat(owedByMe.toFixed(2)));
+  };
+
+  const handleAddFriend = (e: React.FormEvent) => {
+    e.preventDefault();
+    const name = newFriendName.trim();
+    if (!name) return;
+
+    if (friends.some((friend) => friend.toLowerCase() === name.toLowerCase())) {
+      setErrorMsg('Friend already exists.');
+      return;
+    }
+
+    const updated = [...friends, name];
+    setFriends(updated);
+    saveFriends(updated);
+    setNewFriendName('');
+    setSuccessMsg(`${name} added to Friends Catalog.`);
+
+    const computedBalances = getFriendBalances(transactionSplits, transactionsMaster, updated);
+    setFriendBalances(computedBalances);
+  };
+
+  const handleDeleteFriend = (name: string) => {
+    const updated = friends.filter((friend) => friend !== name);
+    setFriends(updated);
+    saveFriends(updated);
+    setSuccessMsg(`${name} removed from Friends Catalog.`);
+
+    const computedBalances = getFriendBalances(transactionSplits, transactionsMaster, updated);
+    setFriendBalances(computedBalances);
   };
 
   // Open ledger modal
@@ -162,19 +198,8 @@ export const FriendLedgersView: React.FC = () => {
         </p>
       </div>
 
-      {successMsg && (
-        <div className="p-4 rounded-xl bg-emerald-950/40 border border-emerald-900/30 text-emerald-400 text-xs flex items-center gap-3">
-          <CheckCircle2 className="h-5 w-5 shrink-0" />
-          <div className="font-semibold">{successMsg}</div>
-        </div>
-      )}
-
-      {errorMsg && (
-        <div className="p-4 rounded-xl bg-red-950/40 border border-red-900/30 text-red-400 text-xs flex items-center gap-3">
-          <AlertCircle className="h-5 w-5 shrink-0" />
-          <div className="font-semibold">{errorMsg}</div>
-        </div>
-      )}
+      {successMsg && <ToastMessage type="success" message={successMsg} onClose={() => setSuccessMsg('')} />}
+      {errorMsg && <ToastMessage type="error" message={errorMsg} onClose={() => setErrorMsg('')} />}
 
       {/* SECTION 1: Net Balance overview cards */}
       <section className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -235,15 +260,78 @@ export const FriendLedgersView: React.FC = () => {
 
       {/* SECTION 2: Friend ledger grid */}
       <section className="space-y-6">
-        <h4 className="font-headline font-semibold text-lg text-slate-50 flex items-center gap-2">
-          <Users className="h-5 w-5 text-primary" />
-          Peers Directory
-        </h4>
+        <div className="flex flex-col min-[420px]:flex-row min-[420px]:items-center min-[420px]:justify-between gap-3">
+          <h4 className="font-headline font-semibold text-lg text-slate-50 flex items-center gap-2">
+            <Users className="h-5 w-5 text-primary" />
+            Peers Directory
+          </h4>
+          <button
+            type="button"
+            onClick={() => setShowFriendManager((value) => !value)}
+            className="w-full min-[420px]:w-auto px-4 py-2.5 rounded-xl bg-primary/10 border border-primary/20 hover:bg-primary/20 text-primary text-xs font-bold transition-colors flex items-center justify-center gap-2"
+          >
+            <Users className="h-4 w-4" />
+            {showFriendManager ? 'Hide Friends' : 'View / Add Friends'}
+          </button>
+        </div>
+
+        {showFriendManager && (
+          <div className="glass-card rounded-2xl p-5 md:p-6 border border-white/5 space-y-6 overflow-hidden">
+            <div className="flex flex-col min-[420px]:flex-row min-[420px]:justify-between min-[420px]:items-center gap-4">
+              <div className="flex items-center gap-2 min-w-0">
+                <Users className="h-5 w-5 text-primary" />
+                <h5 className="font-headline font-semibold text-slate-100">Friends Catalog</h5>
+              </div>
+
+              <form onSubmit={handleAddFriend} className="grid grid-cols-[minmax(0,1fr)_auto] gap-2 w-full min-[420px]:w-auto">
+                <input
+                  type="text"
+                  value={newFriendName}
+                  onChange={(e) => setNewFriendName(e.target.value)}
+                  placeholder="Name..."
+                  className="min-w-0 px-3 py-2 text-xs rounded-lg glass-input text-slate-50 focus:outline-none w-full min-[420px]:w-36"
+                />
+                <button
+                  type="submit"
+                  className="px-3 py-2 rounded-lg bg-primary hover:bg-primary-hover text-white text-xs font-bold transition-all flex items-center gap-1.5"
+                >
+                  <Plus className="h-3.5 w-3.5" />
+                  Add
+                </button>
+              </form>
+            </div>
+
+            <div className="grid grid-cols-1 min-[360px]:grid-cols-2 md:grid-cols-3 gap-3 max-h-56 overflow-y-auto pr-1">
+              {friends.length === 0 ? (
+                <div className="col-span-full py-4 text-center text-slate-500 text-xs italic">
+                  No friends configured.
+                </div>
+              ) : (
+                friends.map((friend) => (
+                  <div
+                    key={friend}
+                    className="min-w-0 bg-white/5 rounded-xl p-2.5 border border-white/5 hover:border-white/10 transition-all flex items-center justify-between gap-2 group"
+                  >
+                    <span className="min-w-0 truncate text-xs font-medium text-slate-200">{friend}</span>
+                    <button
+                      type="button"
+                      onClick={() => handleDeleteFriend(friend)}
+                      className="text-slate-500 hover:text-red-400 shrink-0"
+                      title="Remove Friend"
+                    >
+                      <X className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                ))
+              )}
+            </div>
+          </div>
+        )}
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {friendBalances.length === 0 ? (
             <div className="col-span-full py-8 text-center text-slate-500 text-sm italic glass-card rounded-2xl border border-white/5">
-              No friends set up yet. Go to Settings to add friends to your directory.
+              No friends set up yet. Use "View / Add Friends" above to add friends to your directory.
             </div>
           ) : (
             friendBalances.map((item) => (
@@ -273,18 +361,18 @@ export const FriendLedgersView: React.FC = () => {
                 </div>
 
                 {/* Card Action footer */}
-                <div className="flex gap-2 pt-4 border-t border-white/5">
+                <div className="grid grid-cols-1 min-[360px]:grid-cols-2 gap-2 pt-4 border-t border-white/5">
                   <button
                     type="button"
                     onClick={() => handleOpenLedger(item.name)}
-                    className="flex-1 px-3 py-2 rounded-xl bg-white/5 border border-white/10 hover:bg-white/10 text-slate-200 text-xs font-semibold transition-colors"
+                    className="min-w-0 px-3 py-2 rounded-xl bg-white/5 border border-white/10 hover:bg-white/10 text-slate-200 text-xs font-semibold transition-colors"
                   >
                     View Ledger
                   </button>
                   <button
                     type="button"
                     onClick={() => handleOpenSettle(item.name, item.balance)}
-                    className="flex-1 px-3 py-2 rounded-xl bg-primary/10 border border-primary/20 hover:bg-primary/20 text-primary text-xs font-semibold transition-colors"
+                    className="min-w-0 px-3 py-2 rounded-xl bg-primary/10 border border-primary/20 hover:bg-primary/20 text-primary text-xs font-semibold transition-colors"
                   >
                     Settle Balance
                   </button>
@@ -377,7 +465,7 @@ export const FriendLedgersView: React.FC = () => {
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-obsidian-950/80 backdrop-blur-sm animate-fade-in">
           <form 
             onSubmit={handleSettleSubmit} 
-            className="w-full max-w-md glass-panel rounded-2xl p-6 md:p-8 space-y-6"
+            className="w-full max-w-md glass-panel rounded-2xl p-5 md:p-8 space-y-6 overflow-hidden"
           >
             <div className="flex justify-between items-center border-b border-white/5 pb-4">
               <div>
@@ -413,7 +501,7 @@ export const FriendLedgersView: React.FC = () => {
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 min-[360px]:grid-cols-2 gap-4">
                 {/* Date */}
                 <div className="space-y-1">
                   <label className="text-xs font-semibold tracking-wide text-slate-400">Settlement Date</label>
@@ -449,17 +537,17 @@ export const FriendLedgersView: React.FC = () => {
               </div>
             </div>
 
-            <div className="border-t border-white/5 pt-4 flex justify-end gap-3">
+            <div className="border-t border-white/5 pt-4 grid grid-cols-1 min-[360px]:grid-cols-2 gap-3">
               <button
                 type="button"
                 onClick={() => setSelectedFriendSettle(null)}
-                className="px-5 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300 text-xs font-semibold transition-colors"
+                className="w-full px-5 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300 text-xs font-semibold transition-colors"
               >
                 Cancel
               </button>
               <button
                 type="submit"
-                className="px-6 py-2.5 rounded-xl bg-primary hover:bg-primary-hover text-white text-xs font-bold transition-all shadow-md glow-primary"
+                className="w-full px-6 py-2.5 rounded-xl bg-primary hover:bg-primary-hover text-white text-xs font-bold transition-all shadow-md glow-primary"
               >
                 Record Settlement
               </button>

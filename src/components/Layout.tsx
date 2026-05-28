@@ -110,12 +110,12 @@ export const Layout: React.FC<LayoutProps> = ({ currentView, onViewChange, conne
       {/* Main Content Area */}
       <div className="flex-1 flex flex-col min-w-0 min-h-screen">
         {/* Sticky Top Header Bar */}
-        <header className="sticky top-0 z-10 glass-panel border-b border-white/5 px-6 py-4 flex items-center justify-between">
+        <header className="sticky top-0 z-10 glass-panel border-b border-white/5 px-4 sm:px-6 py-4 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 md:hidden">
             <div className="h-8 w-8 rounded-lg bg-gradient-to-tr from-primary to-primary-light flex items-center justify-center">
               <span className="font-headline font-black text-white text-sm">L</span>
             </div>
-            <h1 className="font-headline font-bold text-lg tracking-tight text-slate-50">LedgerMod</h1>
+            <h1 className="font-headline font-bold text-base min-[360px]:text-lg tracking-tight text-slate-50">LedgerMod</h1>
           </div>
 
           <div className="hidden md:block">
@@ -126,7 +126,7 @@ export const Layout: React.FC<LayoutProps> = ({ currentView, onViewChange, conne
           </div>
 
           {/* Connection Status Badge */}
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
             {/* Theme Toggle Button (Header) */}
             <button
               onClick={toggleTheme}
@@ -141,38 +141,38 @@ export const Layout: React.FC<LayoutProps> = ({ currentView, onViewChange, conne
             </button>
 
             {storageMode === 'local-only' ? (
-              <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-950/40 border border-emerald-900/30 text-emerald-400 text-xs font-semibold select-none shadow-sm animate-fade-in">
+              <div className="flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1.5 rounded-full bg-emerald-950/40 border border-emerald-900/30 text-emerald-400 text-xs font-semibold select-none shadow-sm animate-fade-in">
                 <Database className="h-3.5 w-3.5 inline md:hidden lg:inline" />
-                <span>Local Database</span>
+                <span className="hidden min-[360px]:inline">Local Database</span>
+                <span className="min-[360px]:hidden">Local</span>
               </div>
             ) : (
               <>
                 {connectionStatus === 'connected' && (
-                  <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-950/40 border border-emerald-900/30 text-emerald-400 text-xs font-semibold select-none shadow-sm animate-fade-in">
+                  <div className="flex items-center gap-2 px-2.5 sm:px-3 py-1.5 rounded-full bg-emerald-950/40 border border-emerald-900/30 text-emerald-400 text-xs font-semibold select-none shadow-sm animate-fade-in">
                     <span className="relative flex h-2 w-2">
                       <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
                       <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
                     </span>
                     <Wifi className="h-3.5 w-3.5 inline md:hidden lg:inline" />
-                    <span>Connected</span>
+                    <span className="hidden min-[360px]:inline">Connected</span>
                   </div>
                 )}
                 
                 {connectionStatus === 'validating' && (
-                  <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-amber-950/40 border border-amber-900/30 text-amber-400 text-xs font-semibold select-none shadow-sm animate-pulse-slow">
+                  <div className="flex items-center gap-2 px-2.5 sm:px-3 py-1.5 rounded-full bg-amber-950/40 border border-amber-900/30 text-amber-400 text-xs font-semibold select-none shadow-sm animate-pulse-slow">
                     <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                    <span>Validating...</span>
+                    <span className="hidden min-[360px]:inline">Validating...</span>
                   </div>
                 )}
                 
                 {connectionStatus === 'disconnected' && (
-                  <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-red-950/40 border border-red-900/30 text-red-400 text-xs font-semibold select-none shadow-sm">
+                  <div className="flex items-center gap-2 px-2.5 sm:px-3 py-1.5 rounded-full bg-red-950/40 border border-red-900/30 text-red-400 text-xs font-semibold select-none shadow-sm" aria-label="Disconnected">
                     <span className="relative flex h-2 w-2">
                       <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
                       <span className="relative inline-flex rounded-full h-2 w-2 bg-red-500"></span>
                     </span>
                     <WifiOff className="h-3.5 w-3.5 inline md:hidden lg:inline" />
-                    <span>Disconnected</span>
                   </div>
                 )}
               </>
@@ -181,7 +181,7 @@ export const Layout: React.FC<LayoutProps> = ({ currentView, onViewChange, conne
         </header>
 
         {/* View Content Port */}
-        <main className="flex-1 p-6 md:p-8 max-w-7xl w-full mx-auto pb-24 md:pb-8">
+        <main className="flex-1 px-5 py-6 md:p-8 max-w-7xl w-full mx-auto pb-28 md:pb-8">
           <div className="transition-all duration-300">
             {children}
           </div>
@@ -189,7 +189,7 @@ export const Layout: React.FC<LayoutProps> = ({ currentView, onViewChange, conne
       </div>
 
       {/* Mobile Bottom Navigation Bar */}
-      <nav className="md:hidden fixed bottom-0 left-0 right-0 z-20 glass-nav border-t border-white/5 py-2 px-6 flex justify-around items-center shadow-lg">
+      <nav className="md:hidden fixed bottom-0 left-0 right-0 z-20 bg-obsidian-950 border-t border-white/10 py-2 px-3 flex justify-around items-center shadow-[0_-12px_30px_rgba(0,0,0,0.65)]">
         {NAVIGATION_ITEMS.map((item) => {
           const Icon = item.icon;
           const isActive = currentView === item.id;
@@ -197,7 +197,7 @@ export const Layout: React.FC<LayoutProps> = ({ currentView, onViewChange, conne
             <button
               key={item.id}
               onClick={() => onViewChange(item.id)}
-              className="flex flex-col items-center justify-center py-1 px-3 rounded-lg relative text-slate-400 hover:text-slate-200 transition-colors"
+              className="flex flex-col items-center justify-center py-1 px-2 rounded-lg relative text-slate-400 hover:text-slate-200 transition-colors min-w-[58px]"
             >
               <Icon className={`h-5.5 w-5.5 transition-transform duration-300 ${isActive ? 'text-primary scale-110' : 'text-slate-400'}`} />
               <span className={`text-[10px] mt-1 tracking-wide transition-all ${isActive ? 'text-slate-50 font-medium' : 'text-slate-500'}`}>

@@ -13,8 +13,17 @@ function App() {
   const [connectionStatus, setConnectionStatus] = useState<ConnectionStatus>('disconnected');
   const [_categories, setCategories] = useState<Category[]>([]);
   const [theme, setTheme] = useState<'dark' | 'light'>('dark');
+  const [showLaunchNote, setShowLaunchNote] = useState(true);
 
   const [storageMode, setStorageMode] = useState<'google-sheets' | 'local-only'>('local-only');
+
+  useEffect(() => {
+    const timeout = window.setTimeout(() => {
+      setShowLaunchNote(false);
+    }, 950);
+
+    return () => window.clearTimeout(timeout);
+  }, []);
 
   // Load initial connection state, categories, theme, and storageMode
   useEffect(() => {
@@ -83,18 +92,31 @@ function App() {
   };
 
   return (
-    <Layout 
-      currentView={currentView} 
-      onViewChange={setCurrentView}
-      connectionStatus={connectionStatus}
-      theme={theme}
-      toggleTheme={handleToggleTheme}
-      storageMode={storageMode}
-    >
-      <div key={currentView} className="animate-fade-in">
-        {renderViewContent()}
-      </div>
-    </Layout>
+    <>
+      <Layout 
+        currentView={currentView} 
+        onViewChange={setCurrentView}
+        connectionStatus={connectionStatus}
+        theme={theme}
+        toggleTheme={handleToggleTheme}
+        storageMode={storageMode}
+      >
+        <div key={currentView} className="animate-fade-in">
+          {renderViewContent()}
+        </div>
+      </Layout>
+
+      {showLaunchNote && (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-obsidian-950 launch-note-overlay">
+          <div className="flex flex-col items-center gap-5 launch-note-mark">
+            <div className="h-16 w-16 rounded-2xl bg-gradient-to-tr from-primary to-primary-light flex items-center justify-center shadow-md glow-primary">
+              <span className="font-headline font-black text-white text-3xl">L</span>
+            </div>
+            <p className="font-headline text-2xl font-bold tracking-wide text-slate-50">your's 13</p>
+          </div>
+        </div>
+      )}
+    </>
   );
 }
 

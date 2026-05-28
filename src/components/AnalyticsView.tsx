@@ -14,7 +14,7 @@ import {
   getTransactionSplits, 
   getFriends
 } from '../utils/transactionStore';
-import type { AnalyticsSummary, CategoryData } from '../utils/analyticsEngine';
+import type { AnalyticsSummary, CategoryData, AnalyticsTimeframe } from '../utils/analyticsEngine';
 import { getAnalyticsSummary } from '../utils/analyticsEngine';
 
 // Colors list for visual categories charts (Sage-green theme, taupe, ochre, neutral, slate)
@@ -37,8 +37,10 @@ export const AnalyticsView: React.FC = () => {
   const [friends, setFriends] = useState<string[]>([]);
 
   // Filter states
-  const [timeframe, setTimeframe] = useState<'30days' | 'month' | '3months' | 'all'>('30days');
+  const [timeframe, setTimeframe] = useState<AnalyticsTimeframe>('week');
   const [friendFilter, setFriendFilter] = useState<string>('all');
+  const [customStartDate, setCustomStartDate] = useState(new Date().toISOString().substring(0, 10));
+  const [customEndDate, setCustomEndDate] = useState(new Date().toISOString().substring(0, 10));
 
   // Summary dataset state
   const [summary, setSummary] = useState<AnalyticsSummary | null>(null);
@@ -56,16 +58,22 @@ export const AnalyticsView: React.FC = () => {
     setMasters(m);
     setSplits(s);
 
-    const sum = getAnalyticsSummary(m, s, timeframe, friendFilter);
+    const sum = getAnalyticsSummary(m, s, timeframe, friendFilter, {
+      startDate: customStartDate,
+      endDate: customEndDate,
+    });
     setSummary(sum);
   }, []);
 
   // Recalculate when filters change
   useEffect(() => {
-    const sum = getAnalyticsSummary(masters, splits, timeframe, friendFilter);
+    const sum = getAnalyticsSummary(masters, splits, timeframe, friendFilter, {
+      startDate: customStartDate,
+      endDate: customEndDate,
+    });
     setSummary(sum);
     setHoveredCategory(null);
-  }, [timeframe, friendFilter, masters, splits]);
+  }, [timeframe, friendFilter, customStartDate, customEndDate, masters, splits]);
 
   if (!summary) return <div>Compiling Analytics...</div>;
 
@@ -254,42 +262,63 @@ export const AnalyticsView: React.FC = () => {
         </div>
 
         {/* Filter Widget controls */}
-        <div className="flex flex-wrap gap-3 w-full md:w-auto">
+        <div className="flex flex-col gap-3 w-full md:w-auto">
           {/* Timeframe Presets */}
-          <div className="flex rounded-xl bg-slate-900 border border-white/5 p-1 select-none text-[11px] font-bold">
-            {(['30days', 'month', '3months', 'all'] as const).map((preset) => (
+          <div className="grid grid-cols-4 rounded-xl bg-slate-900 border border-white/5 p-1 select-none text-[11px] font-bold w-full md:w-auto">
+            {(['day', 'week', 'month', 'custom'] as const).map((preset) => (
               <button
                 key={preset}
                 type="button"
                 onClick={() => setTimeframe(preset)}
-                className={`px-3 py-1.5 rounded-lg transition-colors ${
+                className={`px-2.5 py-2 rounded-lg transition-colors text-center ${
                   timeframe === preset
                     ? 'bg-primary/20 text-primary-light font-extrabold'
                     : 'text-slate-400 hover:text-slate-200'
                 }`}
               >
-                {preset === '30days' && '30 Days'}
+                {preset === 'day' && 'Today'}
+                {preset === 'week' && 'Week'}
                 {preset === 'month' && 'This Month'}
-                {preset === '3months' && '3 Months'}
-                {preset === 'all' && 'All Time'}
+                {preset === 'custom' && 'Custom'}
               </button>
             ))}
           </div>
 
-          {/* Friend filter selector */}
-          <div className="relative">
-            <select
-              value={friendFilter}
-              onChange={(e) => setFriendFilter(e.target.value)}
-              className="px-4 py-2.5 rounded-xl text-xs glass-input text-slate-200 focus:outline-none appearance-none pr-8 font-semibold"
-            >
-              <option value="all" className="bg-obsidian-900 text-slate-50">All Transactions</option>
-              <option value="self-only" className="bg-obsidian-900 text-slate-50">Self Expenses Only</option>
-              {friends.map(friend => (
-                <option key={friend} value={friend} className="bg-obsidian-900 text-slate-50">With {friend}</option>
-              ))}
-            </select>
-            <div className="absolute right-3 top-3.5 pointer-events-none w-0 h-0 border-l-[4px] border-l-transparent border-r-[4px] border-r-transparent border-t-[4px] border-t-slate-400"></div>
+          <div className="grid grid-cols-1 sm:grid-cols-[1fr_auto] gap-3">
+            {timeframe === 'custom' && (
+              <div className="grid grid-cols-2 gap-2">
+                <input
+                  type="date"
+                  value={customStartDate}
+                  onChange={(e) => setCustomStartDate(e.target.value)}
+                  className="min-w-0 px-3 py-2.5 rounded-xl text-xs glass-input text-slate-200 focus:outline-none font-semibold"
+                  aria-label="Custom analytics start date"
+                />
+                <input
+                  type="date"
+                  value={customEndDate}
+                  onChange={(e) => setCustomEndDate(e.target.value)}
+                  className="min-w-0 px-3 py-2.5 rounded-xl text-xs glass-input text-slate-200 focus:outline-none font-semibold"
+                  aria-label="Custom analytics end date"
+                />
+              </div>
+            )}
+
+            {/* Friend filter selector */}
+            <div className="relative">
+              <select
+                value={friendFilter}
+                onChange={(e) => setFriendFilter(e.target.value)}
+                className="w-full px-4 py-2.5 rounded-xl text-xs glass-input text-slate-200 focus:outline-none appearance-none pr-8 font-semibold"
+              >
+                <option value="all" className="bg-obsidian-900 text-slate-50">All Transactions</option>
+                <option value="self-only" className="bg-obsidian-900 text-slate-50">Self Expenses Only</option>
+                {friends.map(friend => (
+                  <option key={friend} value={friend} className="bg-obsidian-900 text-slate-50">With {friend}</option>
+                ))}
+              </select>
+              <div className="absolute right-3 top-3.5 pointer-events-none w-0 h-0 border-l-[4px] border-l-transparent border-r-[4px] border-r-transparent border-t-[4px] border-t-slate-400"></div>
+            </div>
           </div>
         </div>
       </div>

@@ -2,7 +2,6 @@ import React, { useState, useEffect } from 'react';
 import { 
   Database, 
   CheckCircle2, 
-  XCircle, 
   RefreshCw, 
   Trash2, 
   Plus, 
@@ -10,7 +9,6 @@ import {
   AlertTriangle,
   FolderOpen,
   Tag,
-  Users,
   ShoppingBag,
   Edit,
   Download
@@ -27,8 +25,6 @@ import {
   getCategories
 } from '../utils/configStore';
 import { 
-  getFriends, 
-  saveFriends, 
   getVendors, 
   saveVendors,
   getTransactionsMaster,
@@ -36,6 +32,7 @@ import {
   deleteTransaction
 } from '../utils/transactionStore';
 import type { ConnectionStatus } from './Layout';
+import { ToastMessage } from './ToastMessage';
 
 interface SettingsViewProps {
   connectionStatus: ConnectionStatus;
@@ -66,10 +63,6 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   const [newParentName, setNewParentName] = useState('');
   const [newSubTagInputs, setNewSubTagInputs] = useState<{ [key: string]: string }>({});
 
-  // Friends directory state
-  const [friends, setFriends] = useState<string[]>([]);
-  const [newFriendName, setNewFriendName] = useState('');
-
   // Vendors autocomplete state
   const [vendors, setLocalVendors] = useState<string[]>([]);
   const [newVendorName, setNewVendorName] = useState('');
@@ -87,10 +80,6 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
     const cats = getCategories();
     setLocalCategories(cats);
     
-    // Load friends
-    const fr = getFriends();
-    setFriends(fr);
-
     // Load vendors
     const vends = getVendors();
     setLocalVendors(vends);
@@ -368,30 +357,6 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
     });
   };
 
-  // Friends list edits: Add friend
-  const handleAddFriend = (e: React.FormEvent) => {
-    e.preventDefault();
-    const name = newFriendName.trim();
-    if (!name) return;
-
-    if (friends.some(f => f.toLowerCase() === name.toLowerCase())) {
-      setErrorMessage('Friend already exists.');
-      return;
-    }
-
-    const updated = [...friends, name];
-    setFriends(updated);
-    saveFriends(updated);
-    setNewFriendName('');
-  };
-
-  // Friends list edits: Delete friend
-  const handleDeleteFriend = (name: string) => {
-    const updated = friends.filter(f => f !== name);
-    setFriends(updated);
-    saveFriends(updated);
-  };
-
   // Vendors list edits: Add Vendor suggestion
   const handleAddVendor = (e: React.FormEvent) => {
     e.preventDefault();
@@ -426,12 +391,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
         </p>
       </div>
 
-      {errorMessage && (
-        <div className="p-4 rounded-xl bg-red-950/40 border border-red-900/30 text-red-400 text-xs flex items-center gap-3">
-          <XCircle className="h-5 w-5 shrink-0" />
-          <div>{errorMessage}</div>
-        </div>
-      )}
+      {errorMessage && <ToastMessage type="error" message={errorMessage} onClose={() => setErrorMessage('')} />}
 
       {/* Database Connection Settings card */}
       <section className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -598,113 +558,26 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
 
       <hr className="border-white/5" />
 
-      {/* Backup & Export Data Section */}
-      <section className="glass-card rounded-2xl p-6 border border-white/5 space-y-6">
-        <div className="flex items-center gap-3">
-          <Download className="h-6 w-6 text-primary" />
-          <h4 className="font-headline font-semibold text-xl text-slate-50">Backup & Export Data</h4>
-        </div>
-        <p className="text-slate-400 text-sm max-w-3xl">
-          Export your entire double-entry ledger database tables to CSV format. This allows you to import your financial transactions and splits into Excel, Google Sheets, or other spreadsheet applications.
-        </p>
-
-        <div className="flex flex-wrap gap-4 pt-2">
-          <button
-            type="button"
-            onClick={handleExportMaster}
-            className="px-6 py-3 rounded-xl bg-white/5 border border-white/10 hover:bg-white/10 hover:border-white/20 text-slate-200 text-xs font-bold transition-all duration-300 flex items-center gap-2"
-          >
-            <Database className="h-4 w-4 text-primary" />
-            Export Master Logs (CSV)
-          </button>
-          <button
-            type="button"
-            onClick={handleExportSplits}
-            className="px-6 py-3 rounded-xl bg-white/5 border border-white/10 hover:bg-white/10 hover:border-white/20 text-slate-200 text-xs font-bold transition-all duration-300 flex items-center gap-2"
-          >
-            <Tag className="h-4 w-4 text-primary" />
-            Export Splits Details (CSV)
-          </button>
-        </div>
-      </section>
-
-      <hr className="border-white/5" />
-
-      {/* Directory Managers Row */}
-      <section className="grid grid-cols-1 md:grid-cols-2 gap-8">
-        {/* Friends Directory Manager Section */}
-        <div className="glass-card rounded-2xl p-6 border border-white/5 space-y-6">
-          <div className="flex justify-between items-center gap-3">
-            <div className="flex items-center gap-2">
-              <Users className="h-5 w-5 text-primary" />
-              <h4 className="font-headline font-semibold text-slate-100">Friends Catalog</h4>
-            </div>
-
-            {/* Add Friend Form */}
-            <form onSubmit={handleAddFriend} className="flex gap-1.5">
-              <input
-                type="text"
-                value={newFriendName}
-                onChange={(e) => setNewFriendName(e.target.value)}
-                placeholder="Name..."
-                className="px-3 py-1.5 text-xs rounded-lg glass-input text-slate-50 focus:outline-none w-28"
-              />
-              <button
-                type="submit"
-                className="px-2.5 py-1.5 rounded-lg bg-primary hover:bg-primary-hover text-white text-xs font-bold transition-all"
-              >
-                Add
-              </button>
-            </form>
-          </div>
-
-          {/* Friends List Grid */}
-          <div className="grid grid-cols-2 gap-3 max-h-56 overflow-y-auto pr-1">
-            {friends.length === 0 ? (
-              <div className="col-span-full py-4 text-center text-slate-500 text-xs italic">
-                No friends configured.
-              </div>
-            ) : (
-              friends.map((friend) => (
-                <div 
-                  key={friend}
-                  className="bg-white/5 rounded-xl p-2.5 border border-white/5 hover:border-white/10 transition-all flex items-center justify-between group"
-                >
-                  <span className="text-xs font-medium text-slate-200">{friend}</span>
-                  <button
-                    type="button"
-                    onClick={() => handleDeleteFriend(friend)}
-                    className="text-slate-500 hover:text-red-400"
-                    title="Remove Friend"
-                  >
-                    <X className="h-3.5 w-3.5" />
-                  </button>
-                </div>
-              ))
-            )}
-          </div>
-        </div>
-
-        {/* Vendors Directory Manager Section */}
-        <div className="glass-card rounded-2xl p-6 border border-white/5 space-y-6">
-          <div className="flex justify-between items-center gap-3">
-            <div className="flex items-center gap-2">
+      {/* Vendors Directory Manager Section */}
+      <section className="glass-card rounded-2xl p-5 md:p-6 border border-white/5 space-y-6 overflow-hidden">
+          <div className="flex flex-col min-[420px]:flex-row min-[420px]:justify-between min-[420px]:items-center gap-4">
+            <div className="flex items-center gap-2 min-w-0">
               <ShoppingBag className="h-5 w-5 text-primary" />
               <h4 className="font-headline font-semibold text-slate-100">Vendor Suggestions</h4>
             </div>
 
             {/* Add Vendor Form */}
-            <form onSubmit={handleAddVendor} className="flex gap-1.5">
+            <form onSubmit={handleAddVendor} className="grid grid-cols-[minmax(0,1fr)_auto] gap-2 w-full min-[420px]:w-auto">
               <input
                 type="text"
                 value={newVendorName}
                 onChange={(e) => setNewVendorName(e.target.value)}
                 placeholder="Store/Vendor..."
-                className="px-3 py-1.5 text-xs rounded-lg glass-input text-slate-50 focus:outline-none w-32"
+                className="min-w-0 px-3 py-2 text-xs rounded-lg glass-input text-slate-50 focus:outline-none w-full min-[420px]:w-32"
               />
               <button
                 type="submit"
-                className="px-2.5 py-1.5 rounded-lg bg-primary hover:bg-primary-hover text-white text-xs font-bold transition-all"
+                className="px-3 py-2 rounded-lg bg-primary hover:bg-primary-hover text-white text-xs font-bold transition-all"
               >
                 Add
               </button>
@@ -712,7 +585,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           </div>
 
           {/* Vendors List Grid */}
-          <div className="grid grid-cols-2 gap-3 max-h-56 overflow-y-auto pr-1">
+          <div className="grid grid-cols-1 min-[360px]:grid-cols-2 gap-3 max-h-56 overflow-y-auto pr-1">
             {vendors.length === 0 ? (
               <div className="col-span-full py-4 text-center text-slate-500 text-xs italic">
                 No vendors configured.
@@ -721,9 +594,9 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               vendors.map((vendor) => (
                 <div 
                   key={vendor}
-                  className="bg-white/5 rounded-xl p-2.5 border border-white/5 hover:border-white/10 transition-all flex items-center justify-between group"
+                  className="min-w-0 bg-white/5 rounded-xl p-2.5 border border-white/5 hover:border-white/10 transition-all flex items-center justify-between gap-2 group"
                 >
-                  <span className="text-xs font-medium text-slate-200 truncate pr-2">{vendor}</span>
+                  <span className="min-w-0 text-xs font-medium text-slate-200 truncate">{vendor}</span>
                   <button
                     type="button"
                     onClick={() => handleDeleteVendor(vendor)}
@@ -736,7 +609,6 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               ))
             )}
           </div>
-        </div>
       </section>
 
       <hr className="border-white/5" />
@@ -920,6 +792,38 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               )}
             </tbody>
           </table>
+        </div>
+      </section>
+
+      <hr className="border-white/5" />
+
+      {/* Backup & Export Data Section */}
+      <section className="glass-card rounded-2xl p-6 border border-white/5 space-y-6">
+        <div className="flex items-center gap-3">
+          <Download className="h-6 w-6 text-primary" />
+          <h4 className="font-headline font-semibold text-xl text-slate-50">Backup & Export Data</h4>
+        </div>
+        <p className="text-slate-400 text-sm max-w-3xl">
+          Export your entire double-entry ledger database tables to CSV format. This allows you to import your financial transactions and splits into Excel, Google Sheets, or other spreadsheet applications.
+        </p>
+
+        <div className="flex flex-col sm:flex-row sm:flex-wrap gap-4 pt-2">
+          <button
+            type="button"
+            onClick={handleExportMaster}
+            className="w-full sm:w-auto px-6 py-3 rounded-xl bg-white/5 border border-white/10 hover:bg-white/10 hover:border-white/20 text-slate-200 text-xs font-bold transition-all duration-300 flex items-center justify-center gap-2"
+          >
+            <Database className="h-4 w-4 text-primary" />
+            Export Master Logs (CSV)
+          </button>
+          <button
+            type="button"
+            onClick={handleExportSplits}
+            className="w-full sm:w-auto px-6 py-3 rounded-xl bg-white/5 border border-white/10 hover:bg-white/10 hover:border-white/20 text-slate-200 text-xs font-bold transition-all duration-300 flex items-center justify-center gap-2"
+          >
+            <Tag className="h-4 w-4 text-primary" />
+            Export Splits Details (CSV)
+          </button>
         </div>
       </section>
     </div>

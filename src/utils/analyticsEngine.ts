@@ -25,40 +25,71 @@ export interface AnalyticsSummary {
   }[];
 }
 
+export type AnalyticsTimeframe = 'day' | 'week' | '30days' | 'month' | '3months' | 'custom' | 'all';
+
+export interface AnalyticsDateRange {
+  startDate?: string;
+  endDate?: string;
+}
+
+const parseLocalDate = (dateStr: string): Date | null => {
+  const [year, month, day] = dateStr.split('-').map(Number);
+  if (!year || !month || !day) return null;
+
+  const date = new Date(year, month - 1, day);
+  return isNaN(date.getTime()) ? null : date;
+};
+
+const startOfDay = (date: Date): Date => new Date(date.getFullYear(), date.getMonth(), date.getDate());
+
 /**
  * Compiles analytics summary from master transactions and splits based on filters
  */
 export function getAnalyticsSummary(
   masters: TransactionMaster[],
   splits: TransactionSplit[],
-  timeframe: '30days' | 'month' | '3months' | 'all',
-  friendFilter: 'all' | 'self-only' | string // friend name
+  timeframe: AnalyticsTimeframe,
+  friendFilter: 'all' | 'self-only' | string, // friend name
+  dateRange: AnalyticsDateRange = {}
 ): AnalyticsSummary {
   const masterMap = new Map<string, TransactionMaster>();
   masters.forEach((m) => {
     masterMap.set(m.Transaction_ID, m);
   });
 
-  const now = new Date();
+  const now = startOfDay(new Date());
   
   // 1. Date Range filters helper
   const isWithinTimeframe = (dateStr: string): boolean => {
-    const txnDate = new Date(dateStr);
-    if (isNaN(txnDate.getTime())) return false;
+    const txnDate = parseLocalDate(dateStr);
+    if (!txnDate) return false;
 
-    if (timeframe === '30days') {
-      const diffTime = Math.abs(now.getTime() - txnDate.getTime());
+    if (timeframe === 'day') {
+      return txnDate.getTime() === now.getTime();
+    } else if (timeframe === 'week') {
+      const diffTime = now.getTime() - txnDate.getTime();
+      const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
+      return diffDays >= 0 && diffDays <= 6;
+    } else if (timeframe === '30days') {
+      const diffTime = now.getTime() - txnDate.getTime();
       const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-      return diffDays <= 30;
+      return diffDays >= 0 && diffDays <= 30;
     } else if (timeframe === 'month') {
       return (
         txnDate.getFullYear() === now.getFullYear() &&
         txnDate.getMonth() === now.getMonth()
       );
     } else if (timeframe === '3months') {
-      const diffTime = Math.abs(now.getTime() - txnDate.getTime());
+      const diffTime = now.getTime() - txnDate.getTime();
       const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-      return diffDays <= 90;
+      return diffDays >= 0 && diffDays <= 90;
+    } else if (timeframe === 'custom') {
+      const start = dateRange.startDate ? parseLocalDate(dateRange.startDate) : null;
+      const end = dateRange.endDate ? parseLocalDate(dateRange.endDate) : null;
+
+      if (start && txnDate < start) return false;
+      if (end && txnDate > end) return false;
+      return Boolean(start || end);
     }
     return true; // all
   };
@@ -126,8 +157,8 @@ export function getAnalyticsSummary(
     monthlyTrendMap[month] = parseFloat(((monthlyTrendMap[month] || 0) + share).toFixed(2));
 
     // Track date range bounds for daily average
-    const d = new Date(item.master.Date);
-    if (!isNaN(d.getTime())) {
+    const d = parseLocalDate(item.master.Date);
+    if (d) {
       hasDates = true;
       if (d < oldestDate) oldestDate = d;
       if (d > newestDate) newestDate = d;
@@ -137,12 +168,25 @@ export function getAnalyticsSummary(
   totalPersonalSpend = parseFloat(totalPersonalSpend.toFixed(2));
 
   // Determine number of days for Daily Average Spend
-  let daysCount = 30; // default for 30days / month
-  if (timeframe === 'month') {
+  let daysCount = 30; // default for 30days
+  if (timeframe === 'day') {
+    daysCount = 1;
+  } else if (timeframe === 'week') {
+    daysCount = 7;
+  } else if (timeframe === 'month') {
     // days in current month so far
     daysCount = now.getDate();
   } else if (timeframe === '3months') {
     daysCount = 90;
+  } else if (timeframe === 'custom') {
+    const start = dateRange.startDate ? parseLocalDate(dateRange.startDate) : null;
+    const end = dateRange.endDate ? parseLocalDate(dateRange.endDate) : null;
+    if (start && end) {
+      const diffTime = Math.abs(end.getTime() - start.getTime());
+      daysCount = Math.max(1, Math.ceil(diffTime / (1000 * 60 * 60 * 24)) + 1);
+    } else {
+      daysCount = hasDates ? 1 : 30;
+    }
   } else if (timeframe === 'all') {
     if (hasDates) {
       const diffTime = Math.abs(newestDate.getTime() - oldestDate.getTime());

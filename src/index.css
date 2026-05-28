@@ -160,12 +160,52 @@ body {
   }
 }
 
+@keyframes launchOverlay {
+  0% {
+    opacity: 1;
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes launchMark {
+  0% {
+    opacity: 0;
+    transform: translateY(10px) scale(0.96);
+  }
+  22% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  72% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.98);
+  }
+}
+
 .animate-pulse-slow {
   animation: pulse-slow 3s cubic-bezier(0.4, 0, 0.6, 1) infinite;
 }
 
 @utility animate-fade-in {
   animation: fadeInUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.launch-note-overlay {
+  animation: launchOverlay 0.95s ease forwards;
+  pointer-events: none;
+}
+
+.launch-note-mark {
+  animation: launchMark 0.95s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 /* Direct Class Overrides for Light/Dark dynamic compatibility */
