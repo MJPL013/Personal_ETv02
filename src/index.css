@@ -1,0 +1,204 @@
+@import "tailwindcss";
+
+:root {
+  --bg-obsidian-950: #0a0b0a;
+  --bg-obsidian-900: #141614;
+  --bg-obsidian-800: #222522;
+  --text-base: #f8fafc;
+  --text-muted: #94a3b8;
+  --glass-panel-bg: rgba(10, 11, 10, 0.7);
+  --glass-nav-bg: rgba(20, 22, 20, 0.75);
+  --glass-card-bg: rgba(34, 37, 34, 0.4);
+  --glass-border: rgba(255, 255, 255, 0.08);
+  --glass-input-bg: rgba(10, 11, 10, 0.5);
+  --glass-input-border: rgba(255, 255, 255, 0.1);
+  --theme-invert-btn-bg: rgba(255, 255, 255, 0.05);
+  --bg-highlight-5: rgba(255, 255, 255, 0.05);
+  --bg-highlight-10: rgba(255, 255, 255, 0.1);
+}
+
+.light {
+  --bg-obsidian-950: #e2e7e2;
+  --bg-obsidian-900: #ebf0eb;
+  --bg-obsidian-800: #edf1ed;
+  --text-base: #3a3e3a;
+  --text-muted: #686e68;
+  --glass-panel-bg: #edf1ed;
+  --glass-nav-bg: #ebf0eb;
+  --glass-card-bg: #edf1ed;
+  --glass-border: rgba(74, 124, 89, 0.08);
+  --glass-input-bg: #f4f7f4;
+  --glass-input-border: rgba(74, 124, 89, 0.12);
+  --theme-invert-btn-bg: rgba(74, 124, 89, 0.05);
+  --bg-highlight-5: rgba(74, 124, 89, 0.04);
+  --bg-highlight-10: rgba(74, 124, 89, 0.08);
+}
+
+@theme {
+  --color-obsidian-50: #f4f5f4;
+  --color-obsidian-100: #e5e7e5;
+  --color-obsidian-200: #cbd1cb;
+  --color-obsidian-300: #a3aea3;
+  --color-obsidian-400: #758475;
+  --color-obsidian-500: #586958;
+  --color-obsidian-600: #445344;
+  --color-obsidian-700: #384338;
+  
+  /* Dynamic themes mappings */
+  --color-obsidian-800: var(--bg-obsidian-800);
+  --color-obsidian-900: var(--bg-obsidian-900);
+  --color-obsidian-950: var(--bg-obsidian-950);
+  --color-slate-50: var(--text-base);
+  --color-slate-100: var(--bg-obsidian-800);
+  --color-slate-200: var(--text-base);
+  --color-slate-300: var(--text-base);
+  --color-slate-400: var(--text-muted);
+  --color-slate-500: var(--text-muted);
+  --color-slate-600: var(--text-muted);
+  --color-slate-700: var(--text-base);
+
+  --color-primary: #4A7C59;
+  --color-primary-hover: #3D684A;
+  --color-primary-light: #6B9D79;
+  --color-primary-dark: #2E523A;
+
+  --color-secondary: #6B6358;
+  --color-secondary-hover: #5A534A;
+  --color-secondary-light: #8A8276;
+  --color-secondary-dark: #4C463E;
+
+  --color-tertiary: #C4A66A;
+  --color-tertiary-hover: #B5965A;
+  --color-tertiary-light: #D9C293;
+  --color-tertiary-dark: #9E8043;
+
+  --color-neutralCustom: #4A4E4A;
+  --color-neutralCustom-light: #656A65;
+  --color-neutralCustom-dark: #303330;
+
+  --font-headline: Literata, serif;
+  --font-body: "Nunito Sans", sans-serif;
+}
+
+/* Glassmorphism custom utility classes */
+@utility glass-panel {
+  background: var(--glass-panel-bg);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--glass-border);
+}
+
+@utility glass-nav {
+  background: var(--glass-nav-bg);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--glass-border);
+}
+
+@utility glass-card {
+  background: var(--glass-card-bg);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid var(--glass-border);
+}
+
+@utility glass-input {
+  background: var(--glass-input-bg);
+  border: 1px solid var(--glass-input-border);
+  transition: all 0.3s ease;
+}
+
+@utility glow-primary {
+  box-shadow: 0 0 20px 2px rgba(74, 124, 89, 0.15);
+}
+
+@utility glow-tertiary {
+  box-shadow: 0 0 20px 2px rgba(196, 166, 106, 0.1);
+}
+
+body {
+  @apply bg-obsidian-950 text-slate-50 antialiased font-body transition-colors duration-300;
+}
+
+/* Custom scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: rgba(10, 11, 10, 0.3);
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(74, 124, 89, 0.3);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(74, 124, 89, 0.5);
+}
+
+/* Base custom animations */
+@keyframes pulse-slow {
+  0%, 100% {
+    opacity: 0.6;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-pulse-slow {
+  animation: pulse-slow 3s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+@utility animate-fade-in {
+  animation: fadeInUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Direct Class Overrides for Light/Dark dynamic compatibility */
+.bg-obsidian-950 {
+  background-color: var(--bg-obsidian-950) !important;
+}
+.bg-obsidian-900 {
+  background-color: var(--bg-obsidian-900) !important;
+}
+.bg-obsidian-800 {
+  background-color: var(--bg-obsidian-800) !important;
+}
+.bg-slate-900 {
+  background-color: var(--bg-obsidian-900) !important;
+}
+.bg-slate-800 {
+  background-color: var(--bg-obsidian-800) !important;
+}
+.bg-slate-900\/40 {
+  background-color: var(--glass-card-bg) !important;
+}
+.text-slate-50, .text-slate-100, .text-slate-200, .text-slate-300 {
+  color: var(--text-base) !important;
+}
+.text-slate-400, .text-slate-500, .text-slate-600 {
+  color: var(--text-muted) !important;
+}
+.border-white\/5, .border-white\/10 {
+  border-color: var(--glass-border) !important;
+}
+.bg-white\/5 {
+  background-color: var(--bg-highlight-5) !important;
+}
+.bg-white\/10 {
+  background-color: var(--bg-highlight-10) !important;
+}

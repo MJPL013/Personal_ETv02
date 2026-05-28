@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+  <title id="title">LedgerMod app icon</title>
+  <desc id="desc">Obsidian ledger icon with rupee mark and balancing ledger lines.</desc>
+  <defs>
+    <linearGradient id="bg" x1="80" y1="32" x2="432" y2="480" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#111827"/>
+      <stop offset="0.52" stop-color="#020617"/>
+      <stop offset="1" stop-color="#0f172a"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="128" y1="112" x2="392" y2="392" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#22d3ee"/>
+      <stop offset="0.48" stop-color="#a7f3d0"/>
+      <stop offset="1" stop-color="#facc15"/>
+    </linearGradient>
+    <filter id="glow" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="10" result="blur"/>
+      <feColorMatrix in="blur" type="matrix" values="0 0 0 0 0.137 0 0 0 0 0.827 0 0 0 0 0.933 0 0 0 0.35 0"/>
+      <feBlend in="SourceGraphic" mode="screen"/>
+    </filter>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <rect x="38" y="38" width="436" height="436" rx="88" fill="none" stroke="#ffffff" stroke-opacity="0.1" stroke-width="4"/>
+  <path d="M148 142c0-20 16-36 36-36h144c20 0 36 16 36 36v228c0 20-16 36-36 36H184c-20 0-36-16-36-36V142Z" fill="#0f172a" stroke="#ffffff" stroke-opacity="0.16" stroke-width="4"/>
+  <path d="M184 170h144M184 218h104M184 312h144M184 360h92" stroke="#e2e8f0" stroke-opacity="0.72" stroke-width="18" stroke-linecap="round"/>
+  <path d="M184 266h144" stroke="url(#accent)" stroke-width="18" stroke-linecap="round" filter="url(#glow)"/>
+  <path d="M244 174h70M244 174c23 0 42 19 42 42s-19 42-42 42h-44m44-84h-44m44 84 60 80" fill="none" stroke="url(#accent)" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
